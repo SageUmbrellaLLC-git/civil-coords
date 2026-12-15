@@ -1,0 +1,21 @@
+name = "civil-coords-oem-checkout"
+main = "src/index.ts"
+compatibility_date = "2026-01-01"
+
+routes = [
+  { pattern = "sageumbrellallc.com/api/civil-coords/*", zone_name = "sageumbrellallc.com" }
+]
+
+[vars]
+BILLING_LIVE = "true"
+ANNUAL_BILLING_MODE = "subscription"
+ALLOW_DEV_CORS = "false"
+PUBLIC_SITE_ORIGIN = "https://sageumbrellallc.com"
+
+# Required encrypted secrets (configure via `wrangler secret put`):
+# - STRIPE_SECRET_KEY
+# - STRIPE_WEBHOOK_SECRET
+# - STRIPE_PRICE_ANNUAL_1800
+# - STRIPE_PRICE_MONTHLY_199
+# - OEM_ED25519_PRIVATE_SEED_HEX (64 hex chars / 32-byte Ed25519 private seed;
+#   see CUTOVER.md and ~/.config/sage-umbrella/civil-coords-ed25519.seed.hex)

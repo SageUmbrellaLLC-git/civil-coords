@@ -1,0 +1,75 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LandXML xmlns="http://www.landxml.org/schema/LandXML-1.2" version="1.2" date="2026-12-02" time="00:00:00">
+  <Units>
+    <Metric areaUnit="squareMeter" linearUnit="meter" volumeUnit="cubicMeter" temperatureUnit="celsius" pressureUnit="milliBars" angularUnit="radians" directionUnit="radians"/>
+  </Units>
+  <Project name="SR-2022 Oracle Corridor (Sage Umbrella LLC)" desc="Deterministic Read-Only Oracle Alignment"/>
+  <Alignments>
+    <Alignment name="SR-2022 Mainline" staStart="1000.0000" length="1800.0000">
+      <StaEquation staInternal="1500.0000" staBack="1500.0000" staAhead="1550.0000"/>
+      <StaEquation staInternal="2200.0000" staBack="2250.0000" staAhead="2210.0000"/>
+      <CoordGeom>
+      <Line dir="0.523598775598299" length="250.000000">
+        <Start>500000.000000000000 920000.000000000000</Start>
+        <End>500216.506350946089 920125.000000000000</End>
+      </Line>
+      <Spiral spiType="clothoid" rot="cw" length="120.000000" radiusStart="INF" radiusEnd="600.0" dirStart="0.523598775598299" dirEnd="0.623598775598299">
+        <Start>500216.506350946089 920125.000000000000</Start>
+        <PI>500285.824708613101 920165.020972458762</PI>
+        <End>500318.326952570176 920188.401655815425</End>
+      </Spiral>
+      <Curve rot="cw" radius="600.000000" length="300.000000" dirStart="0.623598775598299" dirEnd="1.123598775598299">
+        <Start>500318.326952570176 920188.401655815425</Start>
+        <Center>499967.950738009124 920675.470961222542</Center>
+        <End>500508.948258091463 920416.006737745134</End>
+      </Curve>
+      <Spiral spiType="clothoid" rot="cw" length="120.000000" radiusStart="600.0" radiusEnd="INF" dirStart="1.123598775598299" dirEnd="1.223598775598299">
+        <Start>500508.948258091463 920416.006737745134</Start>
+        <PI>500526.262363899383 920452.107623558957</PI>
+        <End>500553.497749877919 920527.373463730910</End>
+      </Spiral>
+      <Line dir="1.223598775598299" length="150.000000">
+        <Start>500553.497749877919 920527.373463730910</Start>
+        <End>500604.537337946298 920668.422960184515</End>
+      </Line>
+      <Spiral spiType="clothoid" rot="ccw" length="90.000000" radiusStart="INF" radiusEnd="450.0" dirStart="1.223598775598299" dirEnd="1.123598775598299">
+        <Start>500604.537337946298 920668.422960184515</Start>
+        <PI>500624.963877430186 920724.872340313508</PI>
+        <End>500637.949456786097 920751.948004673817</End>
+      </Spiral>
+      <Curve rot="ccw" radius="450.000000" length="225.000000" dirStart="1.123598775598299" dirEnd="0.623598775598299">
+        <Start>500637.949456786097 920751.948004673817</Start>
+        <Center>501043.697596847895 920557.349837065791</Center>
+        <End>500780.915435927105 920922.651816121186</End>
+      </Curve>
+      <Spiral spiType="clothoid" rot="ccw" length="90.000000" radiusStart="450.0" radiusEnd="900.0" dirStart="0.623598775598299" dirEnd="0.473598775598299">
+        <Start>500780.915435927105 920922.651816121186</Start>
+        <PI>500813.452395402535 920946.057472293265</PI>
+        <End>500858.024204286747 920968.900594481500</End>
+      </Spiral>
+      <Curve rot="ccw" radius="900.000000" length="180.000000" dirStart="0.473598775598299" dirEnd="0.273598775598299">
+        <Start>500858.024204286747 920968.900594481500</Start>
+        <Center>501268.506914240832 920167.961180525133</Center>
+        <End>501025.328626811213 921034.485456309048</End>
+      </Curve>
+      <Spiral spiType="clothoid" rot="ccw" length="90.000000" radiusStart="900.0" radiusEnd="INF" dirStart="0.273598775598299" dirEnd="0.223598775598299">
+        <Start>501025.328626811213 921034.485456309048</Start>
+        <PI>501054.219648285944 921042.593329707044</PI>
+        <End>501112.733657989942 921055.899486664566</End>
+      </Spiral>
+      <Line dir="0.223598775598299" length="185.000000">
+        <Start>501112.733657989942 921055.899486664566</Start>
+        <End>501293.128225823923 921096.921430743067</End>
+      </Line>
+      </CoordGeom>
+      <Profile name="SR-2022 Profile">
+        <ProfAlign name="SR-2022 FG">
+          <PVI>1000.0000 1620.0000</PVI>
+          <ParaCurve length="300.0000">1450.0000 1631.2500</ParaCurve>
+          <ParaCurve length="400.0000">2100.0000 1621.5000</ParaCurve>
+          <PVI>2800.0000 1642.5000</PVI>
+        </ProfAlign>
+      </Profile>
+    </Alignment>
+  </Alignments>
+</LandXML>

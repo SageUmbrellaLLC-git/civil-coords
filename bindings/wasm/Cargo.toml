@@ -1,0 +1,22 @@
+[package]
+name = "civil-coords-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+description = "WASM/TypeScript bindings (civil-coords) for SPCS2022 geodesy and LandXML 1.2 alignments by Sage Umbrella LLC."
+
+[lib]
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+civil-geodesy = { path = "../../crates/civil-geodesy" }
+landxml-align = { path = "../../crates/landxml-align" }
+wasm-bindgen = "0.2"
+serde-wasm-bindgen = "0.6"
+js-sys = "0.3"
+serde.workspace = true
+serde_json.workspace = true
+hex.workspace = true

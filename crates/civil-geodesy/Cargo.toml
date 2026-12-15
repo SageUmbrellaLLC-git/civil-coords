@@ -1,0 +1,22 @@
+[package]
+name = "civil-geodesy"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+description = "Zero-ambiguity GRS80 SPCS2022 geodesy (LCC1P, 6th-order Gauss-Kruger TM, Hotine Oblique Mercator), grid-to-ground combined scale factors, and offline Ed25519 OEM license verifier by Sage Umbrella LLC."
+keywords = ["spcs2022", "natrf2022", "geodesy", "grid-to-ground", "grs80"]
+categories = ["science", "mathematics", "aerospace"]
+
+[dependencies]
+thiserror.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+ed25519-dalek.workspace = true
+base64.workspace = true
+
+[dev-dependencies]
+hex.workspace = true

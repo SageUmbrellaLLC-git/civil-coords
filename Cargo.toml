@@ -1,0 +1,25 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/civil-geodesy",
+    "crates/landxml-align",
+    "bindings/wasm",
+]
+exclude = ["bindings/python"]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-only"
+authors = ["Sage Umbrella LLC <contact@sageumbrellallc.com>"]
+repository = "https://github.com/SageUmbrellaLLC-git/civil-coords"
+homepage = "https://sageumbrellallc.com/sdk/civil-coords/"
+
+[workspace.dependencies]
+thiserror = "2.0"
+serde = { version = "1.0", features = ["derive"] }
+serde_json = "1.0"
+quick-xml = "0.37"
+ed25519-dalek = { version = "2.1", default-features = false, features = ["fast"] }
+base64 = "0.22"
+hex = "0.4"

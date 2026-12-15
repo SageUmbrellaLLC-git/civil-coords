@@ -1,0 +1,20 @@
+[package]
+name = "landxml-align"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+homepage.workspace = true
+readme = "README.md"
+description = "Deterministic LandXML 1.2 corridor geometry solver: 16-pt Gauss-Legendre clothoids, circular curves, StaEquation mapper, and ProfAlign vertical parabolas by Sage Umbrella LLC."
+keywords = ["landxml", "clothoid", "station-offset", "civil-engineering", "alignment"]
+categories = ["science", "mathematics", "parser-implementations"]
+
+[dependencies]
+thiserror.workspace = true
+serde.workspace = true
+quick-xml.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true

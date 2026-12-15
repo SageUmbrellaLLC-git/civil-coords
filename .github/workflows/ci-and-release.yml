@@ -1,0 +1,152 @@
+name: civil-coords CI & Multi-Registry Release
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify-oracle-and-core:
+    name: Oracle Immutability, Rust, WASM, Python, Worker & Playground
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Verify /oracle Read-Only Permissions
+        run: |
+          chmod -R a-w oracle/
+          test ! -w oracle/ncat_spcs2022_benchmarks.json
+          test ! -w oracle/external_proj_ngs_cross_check.json
+          test ! -w oracle/ngs_spcs2022_zones_full.csv
+          test ! -w oracle/dot_highway_sample_12.xml
+          ls -la oracle/
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+
+      - name: Install wasm-pack
+        run: curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
+      - name: Rust Workspace Tests (< 0.1 mm & < 1e-11 deg)
+        run: cargo test --workspace
+
+      - name: Build & Test civil-coords (WASM + Vitest)
+        working-directory: bindings/wasm
+        run: |
+          npm ci || npm install
+          npm run build
+          npm test
+          npm pack --dry-run
+
+      - name: Build & Test civil_coords (Python + Maturin + Pytest)
+        working-directory: bindings/python
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --upgrade pip maturin pytest
+          .venv/bin/maturin develop
+          .venv/bin/pytest -v
+
+      - name: Build & Typecheck Playground (sageumbrellallc.com/sdk/civil-coords/)
+        working-directory: apps/docs-playground
+        run: |
+          npm ci || npm install
+          npm run build
+
+      - name: Typecheck & Test Stripe OEM Worker (BILLING_LIVE=false guard)
+        working-directory: workers/stripe-oem-checkout
+        run: |
+          npm ci || npm install
+          npm run typecheck
+          npm test
+
+      - name: Crates.io Packaging Dry-Run
+        run: |
+          cargo publish --dry-run -p civil-geodesy
+          cargo publish --dry-run -p landxml-align
+
+  build-wheels:
+    name: Build Python Wheels (${{ matrix.os }} / ${{ matrix.target }})
+    needs: verify-oracle-and-core
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
+    runs-on: ${{ matrix.os }}
+    strategy:
+      matrix:
+        include:
+          - os: ubuntu-latest
+            target: x86_64
+            manylinux: auto
+          - os: ubuntu-latest
+            target: x86_64
+            manylinux: musllinux_1_2
+          - os: macos-latest
+            target: universal2-apple-darwin
+            manylinux: ""
+          - os: windows-latest
+            target: x64
+            manylinux: ""
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: PyO3/maturin-action@v1
+        with:
+          command: build
+          working-directory: bindings/python
+          args: --release --out dist --target ${{ matrix.target }} ${{ matrix.manylinux != '' && format('--manylinux {0}', matrix.manylinux) || '' }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: wheels-${{ matrix.os }}-${{ matrix.target }}-${{ matrix.manylinux || 'native' }}
+          path: bindings/python/dist/*.whl
+
+  publish-registries:
+    name: Publish to crates.io, npm & PyPI (Tag-Gated)
+    needs: [verify-oracle-and-core, build-wheels]
+    if: startsWith(github.ref, 'refs/tags/v') && github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          registry-url: "https://registry.npmjs.org"
+      - uses: actions/download-artifact@v8
+        with:
+          path: artifacts
+
+      - name: Publish Crates to crates.io
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}
+        run: |
+          cargo publish -p civil-geodesy
+          cargo publish -p landxml-align
+
+      - name: Publish civil-coords to npm
+        working-directory: bindings/wasm
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          curl https://rustwasm.github.io/wasm-pack/installer/init.sh -sSf | sh
+          npm run build
+          npm publish --access public
+
+      - name: Publish Wheels to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          password: ${{ secrets.PYPI_API_TOKEN }}
+          packages-dir: artifacts

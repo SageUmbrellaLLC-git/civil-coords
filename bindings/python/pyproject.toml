@@ -1,0 +1,41 @@
+[build-system]
+requires = ["maturin>=1.7,<2.0"]
+build-backend = "maturin"
+
+[project]
+name = "civil_coords"
+version = "0.1.0"
+description = "Zero-ambiguity SPCS2022 geodesy (NATRF2022, PATRF2022, CATRF2022, MATRF2022), grid to ground combined scale factor, and LandXML alignment parser & clothoid solver by Sage Umbrella LLC."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "AGPL-3.0-only OR LicenseRef-SageUmbrella-Commercial" }
+authors = [{ name = "Sage Umbrella LLC", email = "contact@sageumbrellallc.com" }]
+keywords = [
+    "SPCS2022",
+    "NATRF2022",
+    "grid to ground combined scale factor",
+    "LandXML alignment parser",
+    "clothoid",
+    "civil engineering",
+    "geodesy",
+]
+classifiers = [
+    "Programming Language :: Rust",
+    "Programming Language :: Python :: Implementation :: CPython",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.9",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Scientific/Engineering :: GIS",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+
+[project.urls]
+Homepage = "https://sageumbrellallc.com/sdk/civil-coords/"
+Repository = "https://github.com/SageUmbrellaLLC-git/civil-coords"
+
+[tool.maturin]
+features = ["pyo3/extension-module"]
+module-name = "civil_coords"
+include = ["civil_coords.pyi", "LICENSE-AGPLv3", "LICENSE-COMMERCIAL.md"]

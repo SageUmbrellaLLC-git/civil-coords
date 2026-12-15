@@ -1,0 +1,62 @@
+{
+  "name": "civil-coords",
+  "version": "0.1.0",
+  "description": "Zero-ambiguity deterministic SPCS2022 geodesy (NATRF2022, PATRF2022, CATRF2022, MATRF2022), grid-to-ground combined scale factor, and LandXML 1.2 clothoid alignment SDK (WASM) by Sage Umbrella LLC.",
+  "license": "AGPL-3.0-only OR LicenseRef-SageUmbrella-Commercial",
+  "author": "Sage Umbrella LLC <contact@sageumbrellallc.com>",
+  "homepage": "https://sageumbrellallc.com/sdk/civil-coords/",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SageUmbrellaLLC-git/civil-coords.git",
+    "directory": "bindings/wasm"
+  },
+  "type": "module",
+  "keywords": [
+    "spcs2022",
+    "natrf2022",
+    "grid-to-ground",
+    "combined-scale-factor",
+    "landxml",
+    "clothoid",
+    "station-offset",
+    "civil-engineering",
+    "geodesy",
+    "wasm"
+  ],
+  "main": "./pkg-node/civil_coords.js",
+  "types": "./pkg-web/civil_coords.d.ts",
+  "exports": {
+    ".": {
+      "node": {
+        "types": "./pkg-node/civil_coords.d.ts",
+        "default": "./pkg-node/civil_coords.js"
+      },
+      "browser": {
+        "types": "./pkg-web/civil_coords.d.ts",
+        "default": "./pkg-web/civil_coords.js"
+      },
+      "default": {
+        "types": "./pkg-web/civil_coords.d.ts",
+        "default": "./pkg-web/civil_coords.js"
+      }
+    }
+  },
+  "files": [
+    "pkg-node/",
+    "pkg-web/",
+    "README.md",
+    "LICENSE-AGPLv3",
+    "LICENSE-COMMERCIAL.md"
+  ],
+  "scripts": {
+    "build": "wasm-pack build . --target nodejs --out-dir pkg-node --out-name civil_coords && wasm-pack build . --target web --out-dir pkg-web --out-name civil_coords && rm -f pkg-node/.gitignore pkg-web/.gitignore",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "vitest": "^3.0.4"
+  },
+  "bugs": {
+    "url": "https://github.com/SageUmbrellaLLC-git/civil-coords/issues"
+  }
+}

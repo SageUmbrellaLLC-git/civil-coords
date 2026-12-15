@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="preload" href="./fonts/plus-jakarta-sans.woff2" as="font" type="font/woff2" crossorigin />
+    <style>
+      @font-face {
+        font-family: "Plus Jakarta Sans";
+        src: url("./fonts/plus-jakarta-sans.woff2") format("woff2");
+        font-weight: 400 800;
+        font-style: normal;
+        font-display: swap;
+      }
+    </style>
+    <title>Convert NOAA SPCS2022 Coordinates &amp; Inspect LandXML 1.2 Alignments | Sage Umbrella LLC</title>
+    <meta
+      name="description"
+      content="Convert NOAA SPCS2022 coordinates across all 953 zones, compute grid-to-ground combined scale factors, and inspect LandXML 1.2 alignments 100% locally in your browser."
+    />
+    <link rel="canonical" href="https://sageumbrellallc.com/sdk/civil-coords/" />
+
+    <!-- OpenGraph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Sage Umbrella LLC" />
+    <meta
+      property="og:title"
+      content="Convert NOAA SPCS2022 Coordinates &amp; Inspect LandXML 1.2 Alignments | Sage Umbrella LLC"
+    />
+    <meta
+      property="og:description"
+      content="Convert NOAA SPCS2022 coordinates across all 953 zones, compute grid-to-ground scale factors, and inspect LandXML 1.2 alignments 100% locally in your browser."
+    />
+    <meta property="og:url" content="https://sageumbrellallc.com/sdk/civil-coords/" />
+
+    <!-- Twitter -->
+    <meta name="twitter:card" content="summary" />
+    <meta
+      name="twitter:title"
+      content="Convert NOAA SPCS2022 Coordinates &amp; Inspect LandXML 1.2 Alignments | Sage Umbrella LLC"
+    />
+    <meta
+      name="twitter:description"
+      content="Convert NOAA SPCS2022 coordinates across all 953 zones and inspect LandXML 1.2 alignments 100% locally in your browser."
+    />
+
+    <!-- Structured Data: SoftwareApplication + FAQPage -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "SoftwareApplication",
+            "name": "civil-coords",
+            "applicationCategory": "EngineeringApplication",
+            "operatingSystem": "Web Browser, Linux, macOS, Windows",
+            "url": "https://sageumbrellallc.com/sdk/civil-coords/",
+            "description": "Convert NOAA SPCS2022 coordinates across all 953 zones, compute grid-to-ground combined scale factors, and inspect LandXML 1.2 alignments 100% locally in your browser.",
+            "publisher": {
+              "@type": "Organization",
+              "name": "Sage Umbrella LLC",
+              "url": "https://sageumbrellallc.com/"
+            },
+            "offers": {
+              "@type": "Offer",
+              "price": "1800",
+              "priceCurrency": "USD",
+              "description": "Annual Commercial OEM License ($1,800/yr per application). Open-source usage is also available under AGPL-3.0-only."
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Which NOAA SPCS2022 zones are supported?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "All 953 pre-final NOAA NGS State Plane Coordinate System of 2022 (SPCS2022) zones across U.S. states and territories are built in, covering Transverse Mercator, Lambert Conic Conformal (1SP), and Oblique Mercator projections along with combined scale factors and pivot-based grid-to-ground transforms."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does it handle NATRF2022, NAD83, coordinate epochs, and units?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "SPCS2022 zones project onto the modernized 2022 Terrestrial Reference Frames (NATRF2022, PATRF2022, MATRF2022, and CATRF2022) rather than NAD83. The engine requires an explicit coordinate epoch so time-dependent frame shifts are never silently ignored, and it rejects the deprecated U.S. Survey Foot in SPCS2022 while supporting Meters and International Feet."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "What LandXML 1.2 alignment features can I inspect?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "You can inspect LandXML 1.2 horizontal alignments with lines, circular curves, and clothoid spirals, vertical profiles (ProfAlign), and station equations (StaEquation). Both forward queries from station and offset to northing, easting, and elevation and inverse queries from northing and easting back to station and offset are supported."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Why do my survey files stay 100% local in the browser?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "All coordinate projections and LandXML parsing execute directly inside your browser's local memory. Your survey files, project alignments, and control coordinates are never uploaded to or stored on any server."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does the annual offline Commercial OEM license work?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Closed-source commercial products require one Annual Commercial OEM License at $1,800/yr per application, while open-source usage is available under AGPL-3.0-only. Each license issues a signed offline Ed25519 certificate that verifies locally with no internet check-ins and never disables or bricks shipped production software."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container top-nav">
+        <a href="/" class="site-brand">
+          Sage Umbrella LLC <span class="brand-sep">/</span> <span class="brand-name">Civil Coords</span>
+        </a>
+        <nav class="site-links" aria-label="Sage Umbrella Navigation">
+          <a href="/sdk/edi-inspector/">EDI Inspector</a>
+          <a href="/sdk/wagefile-rs/">Wagefile</a>
+          <a href="#licensing" class="nav-cta">Buy License</a>
+        </nav>
+      </div>
+    </header>
+
+    <main class="container shell">
+      <section class="hero">
+        <h1>SPCS2022 Coordinate Converter &amp; LandXML 1.2 Viewer</h1>
+        <p class="hero-sub">
+          Convert coordinates across all 953 NOAA zones, compute grid-to-ground scale factors, and inspect alignments locally in your browser.
+        </p>
+        <p class="hero-meta">100% in-browser · All 953 NOAA SPCS2022 zones · LandXML 1.2</p>
+      </section>
+
+      <!-- 1. SPCS2022 COORDINATE CONVERTER -->
+      <section class="elevated-card section-block" aria-labelledby="spcs-heading">
+        <div class="card-head">
+          <div>
+            <h2 id="spcs-heading">SPCS2022 Coordinate Converter</h2>
+          </div>
+          <div class="head-pills">
+            <span class="pill" id="spcs-table-ver">953 Zones · NGS-SPCS2022-BETA-2026-03</span>
+            <span class="badge badge-beta" id="spcs-status-badge">NGS_BETA_PRE_FINAL</span>
+          </div>
+        </div>
+
+        <div class="spcs-split">
+          <div class="spcs-inputs">
+            <div class="form-grid">
+              <div class="field span-2">
+                <span>Quick Jurisdiction</span>
+                <div class="quick-row">
+                  <button type="button" class="chip active" data-quick-zone="MD">MD (Maryland)</button>
+                  <button type="button" class="chip" data-quick-zone="AZ_C">AZ_C (Arizona Central)</button>
+                  <button type="button" class="chip" data-quick-zone="AK_SE">AK_SE (Alaska SE HOM)</button>
+                  <button type="button" class="chip" data-quick-zone="CA">CA (California SW)</button>
+                  <button type="button" class="chip" data-quick-zone="TX">TX (Texas SW)</button>
+                </div>
+              </div>
+
+              <label class="field">
+                <span>Filter by State</span>
+                <select id="spcs-state-filter">
+                  <option value="">All Jurisdictions (953 zones)</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Search Zone ID, Code, or Name</span>
+                <input id="spcs-zone-search" type="text" placeholder="e.g. MD, 240001, Juneau..." />
+              </label>
+
+              <label class="field span-2">
+                <span>SPCS2022 Zone (<span id="spcs-zone-count">953</span> matching)</span>
+                <select id="spcs-zone"></select>
+              </label>
+
+              <label class="field">
+                <span>Geodetic Latitude (deg)</span>
+                <input id="spcs-lat" class="coord-input" type="number" step="0.000001" value="39.2900" />
+              </label>
+
+              <label class="field">
+                <span>Geodetic Longitude (deg)</span>
+                <input id="spcs-lon" class="coord-input" type="number" step="0.000001" value="-76.6125" />
+              </label>
+
+              <label class="field">
+                <span>Coordinate Epoch (decimal year)</span>
+                <input id="spcs-epoch" class="coord-input" type="text" value="2020.00" placeholder="e.g. 2020.00" />
+              </label>
+
+              <label class="field">
+                <span>Linear Unit</span>
+                <select id="spcs-unit">
+                  <option value="Meter" selected>Meter (exact SI)</option>
+                  <option value="InternationalFoot">InternationalFoot (0.3048 m exact)</option>
+                  <option value="UsSurveyFoot">UsSurveyFoot (1200/3937 m, FORBIDDEN)</option>
+                </select>
+              </label>
+
+              <label class="field">
+                <span>Height Reference Type</span>
+                <select id="spcs-height-type">
+                  <option value="Orthometric" selected>Orthometric (H + Geoid N)</option>
+                  <option value="Ellipsoidal">Ellipsoidal (h)</option>
+                </select>
+              </label>
+
+              <label class="field" id="wrap-h-primary">
+                <span id="lbl-h-primary">Orthometric Height H (m)</span>
+                <input id="spcs-h-val" class="coord-input" type="number" step="0.01" value="10.0" />
+              </label>
+
+              <label class="field" id="wrap-geoid-n">
+                <span>Geoid Undulation N (m)</span>
+                <input id="spcs-geoid-n" class="coord-input" type="number" step="0.01" value="-33.0" />
+              </label>
+
+              <label class="field">
+                <span>Pivot Offset Delta N / E (m)</span>
+                <div class="inline-pair">
+                  <input id="spcs-pivot-dn" class="coord-input" type="number" step="1" value="100" title="Pivot dN (m)" />
+                  <input id="spcs-pivot-de" class="coord-input" type="number" step="1" value="-150" title="Pivot dE (m)" />
+                </div>
+              </label>
+            </div>
+
+            <div class="btn-row">
+              <button class="btn-primary" id="btn-spcs-run" type="button">Compute Projection &amp; Scale</button>
+              <button class="btn-ghost btn-sm" id="btn-demo-usft" type="button">Test UsSurveyFoot Guard</button>
+              <button class="btn-ghost btn-sm" id="btn-demo-epoch" type="button">Test Missing Epoch Guard</button>
+            </div>
+
+            <div id="spcs-error" class="alert-error hidden" role="alert"></div>
+          </div>
+
+          <div class="spcs-output">
+            <div class="subhead-label">Output &amp; Combined Scale Report</div>
+            <dl class="metrics" id="spcs-results">
+              <div><dt>TRF / Projection</dt><dd id="out-trf">--</dd></div>
+              <div><dt>Coordinate Epoch</dt><dd id="out-epoch">--</dd></div>
+              <div><dt>Easting</dt><dd id="out-easting">--</dd></div>
+              <div><dt>Northing</dt><dd id="out-northing">--</dd></div>
+              <div><dt>Point Scale Factor k</dt><dd id="out-k">--</dd></div>
+              <div><dt>Convergence (deg)</dt><dd id="out-conv">--</dd></div>
+              <div><dt>Gaussian Radius R_G (m)</dt><dd id="out-rg">--</dd></div>
+              <div><dt>Elevation Factor EF</dt><dd id="out-ef">--</dd></div>
+              <div><dt>Combined Scale Factor CSF</dt><dd id="out-csf">--</dd></div>
+              <div><dt>Linear Distortion (ppm)</dt><dd id="out-ppm">--</dd></div>
+              <div><dt>Ground N (about Pivot)</dt><dd id="out-gnd-n">--</dd></div>
+              <div><dt>Ground E (about Pivot)</dt><dd id="out-gnd-e">--</dd></div>
+            </dl>
+            <p class="legal-inline" id="spcs-legal-notice"></p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. LANDXML 1.2 ALIGNMENT VIEWER -->
+      <section class="elevated-card section-block" aria-labelledby="landxml-heading">
+        <div class="card-head landxml-toolbar">
+          <div class="toolbar-title">
+            <h2 id="landxml-heading">LandXML 1.2 Alignment Viewer</h2>
+            <span class="xml-summary-text" id="xml-summary">Loaded: SR-2022 Mainline</span>
+          </div>
+
+          <div class="toolbar-controls">
+            <div id="xml-dropzone" class="dropzone-inline">
+              <span class="dropzone-hint">Drop .xml / .landxml here or</span>
+              <label class="file-btn" for="xml-file-input">
+                Choose LandXML file
+                <input id="xml-file-input" type="file" accept=".xml,.landxml,.txt" />
+              </label>
+              <button class="btn-ghost btn-sm" id="btn-reset-xml" type="button">Reset Sample</button>
+            </div>
+          </div>
+        </div>
+
+        <details class="paste-disclosure">
+          <summary>Paste LandXML 1.2 text directly</summary>
+          <div class="paste-body">
+            <textarea
+              id="xml-paste-input"
+              class="xml-textarea"
+              rows="3"
+              placeholder="Paste &lt;LandXML&gt;...&lt;/LandXML&gt; contents here to inspect locally..."
+            ></textarea>
+            <div class="paste-actions">
+              <button class="btn-ghost btn-sm" id="btn-parse-paste" type="button">Parse Pasted LandXML</button>
+            </div>
+          </div>
+        </details>
+
+        <div id="xml-error" class="alert-error hidden" role="alert"></div>
+
+        <div class="landxml-plots">
+          <div class="plot-pane">
+            <div class="pane-head">
+              <span class="subhead-label">Centerline Plan View (Click to Query)</span>
+              <span class="pill" id="xml-elem-count">11 elements</span>
+            </div>
+            <svg id="svg-plan" viewBox="0 0 640 340" class="plot-svg" role="img" aria-label="Horizontal Alignment Plot"></svg>
+            <div class="legend">
+              <span class="leg-item"><i class="swatch line"></i>Line</span>
+              <span class="leg-item"><i class="swatch curve"></i>Curve</span>
+              <span class="leg-item"><i class="swatch spiral"></i>Clothoid Spiral</span>
+              <span class="leg-item"><i class="swatch query"></i>Query &amp; Offset</span>
+            </div>
+          </div>
+
+          <div class="plot-pane">
+            <div class="pane-head">
+              <span class="subhead-label">Vertical Profile (&lt;ProfAlign&gt;)</span>
+              <span class="pill" id="xml-prof-range">1000.0 to 2800.0 m</span>
+            </div>
+            <svg id="svg-profile" viewBox="0 0 640 240" class="plot-svg" role="img" aria-label="Vertical Profile Plot"></svg>
+
+            <div class="bidirectional-grid">
+              <div class="subpanel">
+                <div class="subpanel-title">Forward: Station &amp; Offset</div>
+                <div class="inline-pair">
+                  <label class="field">
+                    <span>Station (m)</span>
+                    <input id="align-sta" class="coord-input" type="number" step="1" value="1310" />
+                  </label>
+                  <label class="field">
+                    <span>Offset (+R/-L m)</span>
+                    <input id="align-off" class="coord-input" type="number" step="0.25" value="18.25" />
+                  </label>
+                </div>
+                <button class="btn-primary btn-sm" id="btn-align-fwd" type="button">Evaluate Forward</button>
+              </div>
+
+              <div class="subpanel">
+                <div class="subpanel-title">Inverse: Northing &amp; Easting</div>
+                <div class="inline-pair">
+                  <label class="field">
+                    <span>Northing (m)</span>
+                    <input id="align-n" class="coord-input" type="number" step="0.001" value="500258.5919" />
+                  </label>
+                  <label class="field">
+                    <span>Easting (m)</span>
+                    <input id="align-e" class="coord-input" type="number" step="0.001" value="920172.0226" />
+                  </label>
+                </div>
+                <button class="btn-primary btn-sm" id="btn-align-inv" type="button">Solve Inverse (N-R)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <dl class="metrics metrics-6" id="align-results">
+          <div><dt>Internal Station</dt><dd id="a-int-sta">--</dd></div>
+          <div><dt>Displayed Station (Region)</dt><dd id="a-disp-sta">--</dd></div>
+          <div><dt>Signed Offset (+R / -L)</dt><dd id="a-off">--</dd></div>
+          <div><dt>Centerline / Point N</dt><dd id="a-n">--</dd></div>
+          <div><dt>Centerline / Point E</dt><dd id="a-e">--</dd></div>
+          <div><dt>Design Elevation / Grade</dt><dd id="a-z">--</dd></div>
+        </dl>
+      </section>
+
+      <!-- 3. EMBED + LICENSING & VERIFICATION (2-COLUMN) -->
+      <section id="licensing" class="below-tools-grid" aria-label="SDK Embedding and Licensing">
+        <div class="elevated-card embed-card">
+          <div class="card-head embed-head">
+            <div>
+              <h2>Embed in Your App</h2>
+              <p class="card-sub">Zero-C++ Rust and WebAssembly primitives for TypeScript/WASM, Python, and Rust.</p>
+            </div>
+          </div>
+
+          <div class="embed-installs" role="tablist" aria-label="Package Manager">
+            <button type="button" class="embed-pkg active" data-embed-lang="npm" role="tab" aria-selected="true">
+              <code>npm install civil-coords</code>
+            </button>
+            <button type="button" class="embed-pkg" data-embed-lang="pip" role="tab" aria-selected="false">
+              <code>pip install civil-coords</code>
+            </button>
+            <button type="button" class="embed-pkg" data-embed-lang="cargo" role="tab" aria-selected="false">
+              <code>cargo add civil-geodesy landxml-align</code>
+            </button>
+          </div>
+
+          <div class="embed-code-wrap">
+            <pre class="embed-pre"><code id="embed-code-snippet">import init, { Spcs2022Engine } from "civil-coords";
+await init();
+const engine = Spcs2022Engine.builtin();
+const pt = engine.projectForward("MD", 39.29, -76.6125, 2020.0, "Meter");</code></pre>
+            <button type="button" class="btn-ghost btn-sm embed-copy-btn" id="btn-copy-embed">Copy</button>
+          </div>
+        </div>
+
+        <div class="elevated-card license-card">
+          <div class="card-head">
+            <div>
+              <h2>Annual Commercial License ($1,800/yr)</h2>
+              <p class="card-sub">Open-source under AGPL-3.0-only, or annual OEM licensing for closed-source products.</p>
+            </div>
+            <span class="pill">Offline Ed25519</span>
+          </div>
+
+          <div class="plan-summary">
+            <strong>$1,800/yr per application</strong>
+            <span>Signed offline CIVIL-OEM-v1 certificate. Zero phone-home checks; never bricks shipped production software.</span>
+          </div>
+
+          <details class="disclosure">
+            <summary>Purchase Commercial OEM License</summary>
+            <div class="disclosure-body">
+              <form id="oem-form" class="form-grid" novalidate>
+                <label class="field span-2">
+                  <span>Company Legal Name</span>
+                  <input id="oem-company" type="text" required placeholder="e.g. Meridian Civil Software Inc." />
+                </label>
+
+                <label class="field">
+                  <span>Billing Email</span>
+                  <input id="oem-email" type="email" required placeholder="licensing@company.com" />
+                </label>
+
+                <label class="field">
+                  <span>Application / Product Name</span>
+                  <input id="oem-app" type="text" required placeholder="e.g. CorridorDesign Pro" />
+                </label>
+
+                <label class="clickwrap span-2">
+                  <input id="oem-clickwrap" type="checkbox" />
+                  <span>
+                    I acknowledge on behalf of Licensee that
+                    civil-coords / civil-geodesy / landxml-align (owned by <strong>Sage Umbrella LLC</strong>)
+                    provides mathematical coordinate and geometry primitives
+                    <strong>"AS IS"</strong>, does <strong>NOT</strong> constitute a licensed
+                    Professional Land Surveyor (PLS) or Professional Engineer (PE) review, stamp,
+                    or legal boundary determination, disclaims all implied warranties of
+                    merchantability or fitness for physical excavation, grading, or construction
+                    layout, is subject to individual binding arbitration, and caps direct liability
+                    at trailing 12-month license fees paid.
+                  </span>
+                </label>
+
+                <div class="span-2 btn-row">
+                  <button id="oem-submit" type="submit" class="btn-primary" disabled>
+                    Proceed to Annual OEM Checkout ($1,800/yr)
+                  </button>
+                </div>
+              </form>
+
+              <div id="oem-status" class="alert-info hidden"></div>
+              <div id="oem-cutover-banner" class="alert-warn hidden">
+                <strong>Self-Serve Billing Cutover Pending (HTTP 503):</strong>
+                Automated Stripe checkout is temporarily offline while Sage Umbrella LLC finalizes
+                production billing cutover. For immediate Annual Commercial OEM licensing agreements ($1,800/yr)
+                and signed CIVIL-OEM-v1 certificates, contact
+                <a href="mailto:licensing@sageumbrellallc.com">licensing@sageumbrellallc.com</a>.
+              </div>
+            </div>
+          </details>
+
+          <details class="disclosure">
+            <summary>Verify Offline Ed25519 Certificate</summary>
+            <div class="disclosure-body">
+              <p class="card-sub">
+                Verify any stateless CIVIL-OEM-v1 certificate locally in your browser against the pinned Sage Umbrella LLC production key.
+              </p>
+              <div class="form-grid">
+                <label class="field span-2">
+                  <span>License Token (CIVIL-OEM-v1...)</span>
+                  <textarea id="lic-token" class="code-field" rows="3" placeholder="CIVIL-OEM-v1.eyJ..."></textarea>
+                </label>
+                <label class="field span-2">
+                  <span>Ed25519 Public Key (64 hex chars)</span>
+                  <input id="lic-pubkey" class="code-field" type="text" placeholder="Pinned Sage Umbrella LLC Production Key" />
+                </label>
+              </div>
+              <div class="btn-row">
+                <button class="btn-primary btn-sm" id="btn-verify-lic" type="button">Verify Offline Locally</button>
+              </div>
+              <pre id="lic-result" class="code-out">Paste a certificate token to verify against the pinned Sage Umbrella LLC key.</pre>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <!-- 4. FAQ & GUIDES -->
+      <section class="elevated-card section-block faq-card" aria-labelledby="faq-heading">
+        <div class="card-head">
+          <div>
+            <h2 id="faq-heading">Coverage &amp; Frequently Asked Questions</h2>
+            <p class="card-sub">
+              Supported datums, LandXML 1.2 geometry, local data privacy, and commercial licensing.
+            </p>
+          </div>
+        </div>
+
+        <div class="faq-grid">
+          <article class="faq-item">
+            <h3>NOAA SPCS2022 (All 953 Zones)</h3>
+            <p>
+              All 953 official pre-final NOAA National Geodetic Survey State Plane Coordinate System of 2022
+              zones are built into the tool, covering every U.S. state and territory. It handles Transverse
+              Mercator, Lambert Conic Conformal (1SP), and Oblique Mercator projections, point scale and
+              elevation factors, combined scale factors (CSF), convergence angles, and grid-to-ground shifts
+              about a project pivot.
+            </p>
+          </article>
+
+          <article class="faq-item">
+            <h3>NATRF2022 vs. NAD83, Epochs &amp; Units</h3>
+            <p>
+              SPCS2022 projects coordinates in the modernized 2022 Terrestrial Reference Frames (NATRF2022,
+              PATRF2022, MATRF2022, and CATRF2022) rather than legacy NAD83. Because plate motion matters at
+              survey accuracy, the tool requires an explicit coordinate epoch instead of guessing. It also blocks
+              the deprecated U.S. Survey Foot in SPCS2022 and accepts Meters or exact International Feet (0.3048 m).
+            </p>
+          </article>
+
+          <article class="faq-item">
+            <h3>LandXML 1.2 Alignments, Spirals &amp; Stationing</h3>
+            <p>
+              Load any standard LandXML 1.2 alignment to inspect horizontal tangent lines, circular curves,
+              exact clothoid spirals, vertical profiles (ProfAlign), and station equations (StaEquation).
+              Click anywhere on the centerline plot or enter values directly to solve forward (station and
+              offset to northing, easting, and elevation) and inverse (northing and easting back to station
+              and offset) queries.
+            </p>
+          </article>
+
+          <article class="faq-item">
+            <h3>Why Survey Files Stay 100% Local</h3>
+            <p>
+              Every coordinate conversion and LandXML file parse runs strictly inside your browser's own memory.
+              Your client alignments, corridor models, and project coordinates are never uploaded, logged, or
+              transmitted to any remote server, making it safe for sensitive infrastructure and private survey data.
+            </p>
+          </article>
+
+          <article class="faq-item faq-item-wide">
+            <h3>How the Annual Offline License Works ($1,800/yr, Never Bricks Production)</h3>
+            <p>
+              Open-source projects can use the SDK under AGPL-3.0-only at no cost. Proprietary desktop, web,
+              or cloud products require one Annual Commercial OEM License ($1,800/yr per application). When you
+              license, you receive a signed offline Ed25519 certificate (CIVIL-OEM-v1) that verifies locally in
+              your software with zero phone-home checks. Even if an annual renewal lapses, shipped production builds
+              never brick or stop working.
+            </p>
+          </article>
+        </div>
+
+        <nav class="guide-links" aria-label="Coordinate &amp; LandXML Guides">
+          <span class="guide-links-label">Coordinate &amp; LandXML Guides</span>
+          <div class="guide-links-row">
+            <a href="/sdk/civil-coords/spcs2022-converter/">NOAA SPCS2022 Converter</a>
+            <a href="/sdk/civil-coords/nad83-to-spcs2022/">NAD83 to SPCS2022 Guide</a>
+            <a href="/sdk/civil-coords/landxml-1-2-viewer/">LandXML 1.2 Alignment Viewer</a>
+            <a href="/sdk/civil-coords/station-offset-calculator/">Station &amp; Offset Calculator</a>
+          </div>
+        </nav>
+      </section>
+
+      <footer class="footer">
+        <p>
+          <strong>Sage Umbrella LLC</strong> · Dual-Licensed: AGPL-3.0-only or Annual Commercial OEM License ($1,800/yr).
+          Playground engine runs locally in browser Rust/WASM.
+        </p>
+        <p>
+          <strong>STATUTORY DISCLAIMER ("AS IS"):</strong> Mathematical coordinate and geometry
+          primitives provided <strong>"AS IS"</strong>; does <strong>NOT</strong> constitute a
+          licensed Professional Land Surveyor (PLS) or Professional Engineer
+          (PE) review, seal, stamp, or legal boundary determination. Disclaims all
+          implied warranties of merchantability or fitness for physical excavation, grading, utility
+          locating, or construction layout. Subject to individual binding arbitration (class actions
+          waived) with total direct liability capped at trailing 12-month license fees paid.
+        </p>
+      </footer>
+    </main>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

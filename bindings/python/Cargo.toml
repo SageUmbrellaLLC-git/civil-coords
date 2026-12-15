@@ -1,0 +1,21 @@
+[package]
+name = "civil_coords"
+version = "0.1.0"
+edition = "2021"
+license = "AGPL-3.0-only OR LicenseRef-SageUmbrella-Commercial"
+authors = ["Sage Umbrella LLC <contact@sageumbrellallc.com>"]
+repository = "https://github.com/SageUmbrellaLLC-git/civil-coords"
+description = "Python bindings (PyO3/maturin) for SPCS2022 geodesy, grid-to-ground combined scale factor, and LandXML 1.2 clothoid alignments by Sage Umbrella LLC."
+
+[lib]
+name = "civil_coords"
+crate-type = ["cdylib", "rlib"]
+
+[features]
+default = []
+extension-module = ["pyo3/extension-module"]
+
+[dependencies]
+civil-geodesy = { path = "../../crates/civil-geodesy" }
+landxml-align = { path = "../../crates/landxml-align" }
+pyo3 = { version = "0.24", features = ["abi3-py39"] }
